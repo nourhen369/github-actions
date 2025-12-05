@@ -1,0 +1,46 @@
+name: Terraform CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  terraform:
+    name: Terraform Deployment
+    runs-on: ubuntu-latest
+
+    steps:
+    # -------------------------
+    # 1️⃣ Checkout du code
+    # -------------------------
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    # -------------------------
+    # 2️⃣ Setup Terraform
+    # -------------------------
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v2
+      with:
+        terraform_version: 1.5.7  # remplacer par votre version
+
+    # -------------------------
+    # 3️⃣ Init Terraform
+    # -------------------------
+    - name: Terraform Init
+      run: terraform init
+
+    # -------------------------
+    # 4️⃣ Plan Terraform
+    # -------------------------
+    - name: Terraform Plan
+      id: plan
+      run: terraform plan -out=tfplan
+
+    # -------------------------
+    # 5️⃣ Apply Terraform (si plan réussi)
+    # -------------------------
+    - name: Terraform Apply
+      if: success()
+      run: terraform apply -auto-approve tfplan
